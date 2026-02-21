@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostFocus</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161922;
+      --surface2: #1e2330;
+      --border: rgba(255,255,255,0.07);
+      --accent: #3b82f6;
+      --accent-dim: rgba(59,130,246,0.15);
+      --text: #e2e8f0;
+      --text-muted: #64748b;
+      --green: #22c55e;
+      --radius: 10px;
+    }
+
+    body {
+      width: 310px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    .header {
+      padding: 16px 18px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+    .header-text h1 {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .header-text span {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .toggle-btn {
+      margin-left: auto;
+      width: 42px; height: 23px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.active { background: var(--accent); border-color: var(--accent); }
+
+    .toggle-btn::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 17px; height: 17px;
+      background: white;
+      border-radius: 99px;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .toggle-btn.active::after { transform: translateX(19px); }
+
+    /* ── Status bar ──────────────────────────────────────────────── */
+    .status-bar {
+      padding: 10px 18px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s;
+    }
+
+    .status-dot.active { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+    #post-count {
+      margin-left: auto;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    /* ── Shortcuts grid ──────────────────────────────────────────── */
+    .section {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .key {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-bottom: 2px solid rgba(255,255,255,0.06);
+      color: var(--accent);
+      font-family: 'SF Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      min-width: 26px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .shortcut-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ── Settings ───────────────────────────────────────────────── */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .setting-label { font-size: 12.5px; }
+    .setting-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+    .checkbox {
+      width: 16px; height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── Action buttons ──────────────────────────────────────────── */
+    .actions {
+      padding: 12px 18px 16px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:hover { background: var(--surface); border-color: rgba(255,255,255,0.14); }
+    .btn.btn-primary { background: var(--accent-dim); border-color: rgba(59,130,246,0.35); color: var(--accent); }
+    .btn.btn-primary:hover { background: rgba(59,130,246,0.25); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">⌨️</div>
+    <div class="header-text">
+      <h1>PostFocus</h1>
+      <span>Keyboard post navigator</span>
+    </div>
+    <button class="toggle-btn active" id="toggle-btn" title="Enable/Disable"></button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot active" id="status-dot"></div>
+    <span id="status-text">Active on this page</span>
+    <span id="post-count">0 posts</span>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Keyboard Shortcuts</div>
+    <div class="shortcut-grid">
+      <div class="shortcut-item">
+        <span class="key">J</span>
+        <span class="shortcut-desc">Next post</span>
+      </div>
+      <div class="shortcut-item">
+        <span class="key">K</span>
+        <span class="shortcut-desc">Prev post</span>
+      </div>
+      <div class="shortcut-item">
+        <span class="key">↑↓</span>
+        <span class="shortcut-desc">Navigate</span>
+      </div>
+      <div class="shortcut-item">
+        <span class="key">↵</span>
+        <span class="shortcut-desc">Open post</span>
+      </div>
+      <div class="shortcut-item">
+        <span class="key">O</span>
+        <span class="shortcut-desc">Open in tab</span>
+      </div>
+      <div class="shortcut-item">
+        <span class="key">Esc</span>
+        <span class="shortcut-desc">Exit focus</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Settings</div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Arrow key navigation</div>
+        <div class="setting-sub">Use ↑ ↓ in addition to J/K</div>
+      </div>
+      <input type="checkbox" class="checkbox" id="opt-arrows" checked />
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Dim background</div>
+        <div class="setting-sub">Fade non-focused content</div>
+      </div>
+      <input type="checkbox" class="checkbox" id="opt-dim" checked />
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Smooth scrolling</div>
+        <div class="setting-sub">Animate scroll to post</div>
+      </div>
+      <input type="checkbox" class="checkbox" id="opt-smooth" checked />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="btn-scan">
+      🔍 Scan Posts
+    </button>
+    <button class="btn" id="btn-help">
+      📖 Help
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
